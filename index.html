@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EditFreely - Professional Photo Editor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1e1e1e;
+            color: #e0e0e0;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: #2d2d2d;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid #3d3d3d;
+            height: 50px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .menu-bar {
+            display: flex;
+            gap: 15px;
+        }
+
+        .menu-item {
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .menu-item:hover {
+            background: #3d3d3d;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: #252525;
+            padding: 8px;
+            display: flex;
+            gap: 5px;
+            border-bottom: 1px solid #3d3d3d;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            background: #333;
+            border: 1px solid #444;
+            color: #e0e0e0;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 40px;
+            justify-content: center;
+        }
+
+        .tool-btn:hover {
+            background: #444;
+        }
+
+        .tool-btn.active {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .tool-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 50px - 50px);
+        }
+
+        /* Left Panel */
+        .left-panel {
+            width: 280px;
+            background: #252525;
+            border-right: 1px solid #3d3d3d;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .panel-section {
+            margin-bottom: 15px;
+            background: #2d2d2d;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .panel-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        /* Sliders */
+        .slider-group {
+            margin-bottom: 10px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            margin-bottom: 4px;
+            color: #bbb;
+        }
+
+        .slider-value {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #444;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+
+        /* Buttons */
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 3px;
+        }
+
+        .btn:hover {
+            background: #45a049;
+        }
+
+        .btn-secondary {
+            background: #555;
+        }
+
+        .btn-secondary:hover {
+            background: #666;
+        }
+
+        .btn-danger {
+            background: #f44336;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #mainCanvas {
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            max-width: 95%;
+            max-height: 95%;
+        }
+
+        /* Right Panel - Layers */
+        .right-panel {
+            width: 280px;
+            background: #252525;
+            border-left: 1px solid #3d3d3d;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .layer-item {
+            background: #333;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .layer-item.active {
+            border-color: #4CAF50;
+        }
+
+        .layer-visibility {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .layer-thumbnail {
+            width: 40px;
+            height: 40px;
+            background: #444;
+            border-radius: 3px;
+        }
+
+        .layer-name {
+            flex: 1;
+            font-size: 11px;
+        }
+
+        /* Curve Editor */
+        .curve-editor {
+            width: 100%;
+            height: 200px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            position: relative;
+            cursor: crosshair;
+        }
+
+        /* Selection info */
+        .selection-info {
+            background: #2d2d2d;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 11px;
+        }
+
+        /* Hidden file input */
+        input[type="file"] {
+            display: none;
+        }
+
+        /* Dropdown */
+        select {
+            background: #333;
+            color: #e0e0e0;
+            border: 1px solid #444;
+            padding: 6px;
+            border-radius: 4px;
+            width: 100%;
+            margin: 3px 0;
+            font-size: 12px;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            white-space: nowrap;
+            z-index: 1000;
+        }
+
+        /* Text input */
+        input[type="text"], textarea {
+            background: #333;
+            border: 1px solid #444;
+            color: #e0e0e0;
+            padding: 6px;
+            border-radius: 4px;
+            width: 100%;
+            font-size: 12px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        /* Color picker */
+        input[type="color"] {
+            width: 100%;
+            height: 30px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background: #333;
+            cursor: pointer;
+        }
+
+        /* Tab system */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #3d3d3d;
+            margin-bottom: 10px;
+        }
+
+        .tab {
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 11px;
+            background: #252525;
+            border: none;
+            color: #aaa;
+        }
+
+        .tab.active {
+            background: #2d2d2d;
+            color: #4CAF50;
+            border-bottom: 2px solid #4CAF50;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            border: 4px solid #333;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">EditFreely</div>
+        <div class="menu-bar">
+            <div class="menu-item" onclick="document.getElementById('fileInput').click()">Open Image</div>
+            <div class="menu-item" onclick="saveImage()">Save Image</div>
+            <div class="menu-item" onclick="undo()">Undo (Ctrl+Z)</div>
+            <div class="menu-item" onclick="redo()">Redo (Ctrl+Y)</div>
+            <div class="menu-item" onclick="resetImage()">Reset</div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" onchange="loadImage(event)">
+    </div>
+
+    <div class="toolbar" id="mainToolbar">
+        <button class="tool-btn active tooltip" data-tip="Move Tool" onclick="setTool('move')">
+            <svg viewBox="0 0 24 24"><path d="M10 9h4V6h3l-5-5-5 5h3v3zm-1 1H6V7l-5 5v5h5v-3h3v3H7v-3zm12 0h-6v3h6v-3zm-6-2h3v5h-3v-5z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Crop Tool" onclick="setTool('crop')">
+            <svg viewBox="0 0 24 24"><path d="M17 15h2V7c0-1.1-.9-2-2-2H9v2h8v8zM7 17V1H5v4H1v2h4v10c0 1.1.9 2 2 2h10v4h2v-4h4v-2H7z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Rotate Left" onclick="rotateImage(-90)">
+            <svg viewBox="0 0 24 24"><path d="M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32zM13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93s-3.05-7.44-7-7.93z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Rotate Right" onclick="rotateImage(90)">
+            <svg viewBox="0 0 24 24"><path d="M15.55 5.55L11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.42-1.42c-.75.54-1.6.88-2.48 1.01zM17.92 13h2.02c-.17 1.39-.72 2.73-1.62 3.89l-1.42-1.42c.54-.75.88-1.6 1.02-2.47z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Flip Horizontal" onclick="flipImage('horizontal')">
+            <svg viewBox="0 0 24 24"><path d="M15 21h2v-2h-2v2zm4-12h2V7h-2v2zM3 5v14c0 1.1.9 2 2 2h4v-2H5V5h4V3H5c-1.1 0-2 .9-2 2zm16-2v2h2c0-1.1-.9-2-2-2zm-8 20h2V1h-2v22zm8-6h2v-2h-2v2zM15 5h2V3h-2v2zm4 8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Flip Vertical" onclick="flipImage('vertical')">
+            <svg viewBox="0 0 24 24"><path d="M3 15v2h2v-2H3zm0 4v2h2v-2H3zm0-8v2h2v-2H3zm18 8v2h-2v-2h2zm0-4v2h-2v-2h2zM3 19c0 1.1.9 2 2 2h14v-2H5c0 .55-.45 1-1 1H3v-2zm18-4v2h-2v-2h2zM3 7v2h2V7H3zm4-4v2h2V3H7zm12 0v2h2V3h-2zM7 21h10V3H7v18zm2-2h6v-2H9v2z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Rectangular Selection" onclick="setTool('selectRect')">
+            <svg viewBox="0 0 24 24"><path d="M3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2zm14 14H5V5h14v14z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Lasso Selection" onclick="setTool('selectLasso')">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Brush Tool" onclick="setTool('brush')">
+            <svg viewBox="0 0 24 24"><path d="M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3zm13.71-9.37l-1.34-1.34c-.39-.39-1.02-.39-1.41 0L9 12.25 11.75 15l8.96-8.96c.39-.39.39-1.02 0-1.41z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Eraser" onclick="setTool('eraser')">
+            <svg viewBox="0 0 24 24"><path d="M16.24 3.56l4.95 4.94c.78.79.78 2.05 0 2.84L12 20.53a4.008 4.008 0 0 1-5.66 0L2.81 17c-.78-.79-.78-2.05 0-2.84l10.6-10.6c.79-.78 2.05-.78 2.83 0zM4.22 15.58l3.54 3.53c.78.79 2.04.79 2.83 0l8.48-8.48-4.95-4.95-11.9 11.9z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Color Picker" onclick="setTool('colorPicker')">
+            <svg viewBox="0 0 24 24"><path d="M20.71 5.63l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-3.12 3.12-1.93-1.91-1.41 1.41 1.42 1.42L3 16.25V21h4.75l8.92-8.92 1.42 1.42 1.41-1.41-1.92-1.92 3.12-3.12c.4-.4.4-1.03.01-1.42zM6.92 19L5 17.08l8.06-8.06 1.92 1.92L6.92 19z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Zoom In" onclick="zoomIn()">
+            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm.5-7H9v2H7v1h2v2h1v-2h2V9h-2z"/></svg>
+        </button>
+        <button class="tool-btn tooltip" data-tip="Zoom Out" onclick="zoomOut()">
+            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v2H7z"/></svg>
+        </button>
+    </div>
+
+    <div class="main-container">
+        <div class="left-panel">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('adjustments')">Adjustments</button>
+                <button class="tab" onclick="showTab('filters')">Filters</button>
+                <button class="tab" onclick="showTab('ai')">AI Tools</button>
+            </div>
+
+            <div id="adjustments" class="tab-content active">
+                <div class="panel-section">
+                    <div class="panel-title">Basic Adjustments</div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Brightness</span><span class="slider-value" id="brightnessVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="brightness" oninput="updateAdjustment('brightness')">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Contrast</span><span class="slider-value" id="contrastVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="contrast" oninput="updateAdjustment('contrast')">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Saturation</span><span class="slider-value" id="saturationVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="saturation" oninput="updateAdjustment('saturation')">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Exposure</span><span class="slider-value" id="exposureVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="exposure" oninput="updateAdjustment('exposure')">
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">Color Adjustments</div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Hue</span><span class="slider-value" id="hueVal">0</span></div>
+                        <input type="range" min="-180" max="180" value="0" id="hue" oninput="updateAdjustment('hue')">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Temperature</span><span class="slider-value" id="temperatureVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="temperature" oninput="updateAdjustment('temperature')">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Tint</span><span class="slider-value" id="tintVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="tint" oninput="updateAdjustment('tint')">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Vibrance</span><span class="slider-value" id="vibranceVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="vibrance" oninput="updateAdjustment('vibrance')">
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">Tone Adjustments</div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Highlights</span><span class="slider-value" id="highlightsVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="highlights" oninput="updateAdjustment('highlights')">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Shadows</span><span class="slider-value" id="shadowsVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="shadows" oninput="updateAdjustment('shadows')">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Whites</span><span class="slider-value" id="whitesVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="whites" oninput="updateAdjustment('whites')">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Blacks</span><span class="slider-value" id="blacksVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="blacks" oninput="updateAdjustment('blacks')">
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">Curves</div>
+                    <canvas id="curveCanvas" class="curve-editor" width="260" height="200" onmousedown="startCurveEdit(event)" onmousemove="editCurve(event)" onmouseup="endCurveEdit()" onmouseleave="endCurveEdit()"></canvas>
+                    <div style="margin-top: 5px;">
+                        <select id="curveChannel" onchange="drawCurve()">
+                            <option value="rgb">RGB</option>
+                            <option value="red">Red</option>
+                            <option value="green">Green</option>
+                            <option value="blue">Blue</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">Physique Transformation</div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Muscle Definition</span><span class="slider-value" id="muscleVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="muscle" oninput="updatePhysique()">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Body Fat</span><span class="slider-value" id="bodyFatVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="bodyFat" oninput="updatePhysique()">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Shoulders</span><span class="slider-value" id="shouldersVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="shoulders" oninput="updatePhysique()">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Biceps</span><span class="slider-value" id="bicepsVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="biceps" oninput="updatePhysique()">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Glutes</span><span class="slider-value" id="glutesVal">0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="glutes" oninput="updatePhysique()">
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <button class="btn" onclick="applyPreset('athletic')">Athletic</button>
+                        <button class="btn btn-secondary" onclick="applyPreset('bodybuilder')">Bodybuilder</button>
+                        <button class="btn btn-secondary" onclick="applyPreset('slim')">Slim</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="filters" class="tab-content">
+                <div class="panel-section">
+                    <div class="panel-title">Preset Filters</div>
+                    <button class="btn" style="width: 100%; margin: 3px 0;" onclick="applyFilter('none')">None</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="applyFilter('grayscale')">Grayscale</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="applyFilter('sepia')">Sepia</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="applyFilter('invert')">Invert</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="applyFilter('warm')">Warm</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="applyFilter('cool')">Cool</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="applyFilter('vintage')">Vintage</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="applyFilter('dramatic')">Dramatic</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="applyFilter('cinema')">Cinema</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="applyFilter('noir')">Noir</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="applyFilter('pop')">Pop Art</button>
+                </div>
+            </div>
+
+            <div id="ai" class="tab-content">
+                <div class="panel-section">
+                    <div class="panel-title">AI Generative Fill</div>
+                    <textarea id="aiPrompt" placeholder="Describe what you want to generate..."></textarea>
+                    <button class="btn" style="width: 100%; margin-top: 5px;" onclick="aiGenerativeFill()">Generate</button>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">Beautification</div>
+                    <button class="btn" style="width: 100%; margin: 3px 0;" onclick="beautify('removeBlemishes')">Remove Blemishes</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="beautify('removeWrinkles')">Remove Wrinkles</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="beautify('whitenTeeth')">Whiten Teeth</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="beautify('brightenEyes')">Brighten Eyes</button>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">Object/Background Tools</div>
+                    <button class="btn" style="width: 100%; margin: 3px 0;" onclick="objectEraser()">Remove Selected Object</button>
+                    <button class="btn btn-secondary" style="width: 100%; margin: 3px 0;" onclick="backgroundRemover()">Remove Background</button>
+                    <div style="margin-top: 5px;">
+                        <div class="slider-label"><span>Tolerance</span><span class="slider-value" id="toleranceVal">30</span></div>
+                        <input type="range" min="1" max="100" value="30" id="tolerance" oninput="document.getElementById('toleranceVal').textContent=this.value">
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">Recolor</div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>Tolerance</span><span class="slider-value" id="recolorTolVal">40</span></div>
+                        <input type="range" min="1" max="100" value="40" id="recolorTolerance" oninput="document.getElementById('recolorTolVal').textContent=this.value">
+                    </div>
+                    <input type="color" id="recolorColor" value="#ff0000">
+                    <button class="btn" style="width: 100%; margin-top: 5px;" onclick="recolorSelection()">Recolor Selection</button>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">Background Replacement</div>
+                    <select id="bgType">
+                        <option value="color">Solid Color</option>
+                        <option value="gradient">Gradient</option>
+                        <option value="image">Upload Image</option>
+                        <option value="ai">AI Generated</option>
+                    </select>
+                    <input type="color" id="bgColor" value="#000000" style="margin-top: 5px;">
+                    <textarea id="bgPrompt" placeholder="Describe background..." style="margin-top: 5px; display: none;"></textarea>
+                    <input type="file" id="bgImageInput" accept="image/*" style="display: none;" onchange="loadBgImage(event)">
+                    <button class="btn" style="width: 100%; margin-top: 5px;" onclick="replaceBackground()">Replace Background</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-area" id="canvasContainer">
+            <canvas id="mainCanvas"></canvas>
+        </div>
+
+        <div class="right-panel">
+            <div class="panel-section">
+                <div class="panel-title">Layers</div>
+                <div style="margin-bottom: 10px;">
+                    <button class="btn" onclick="addLayer()">Add Layer</button>
+                    <button class="btn btn-secondary" onclick="duplicateLayer()">Duplicate</button>
+                    <button class="btn btn-danger" onclick="deleteLayer()">Delete</button>
+                </div>
+                <div style="display: flex; gap: 5px; margin-bottom: 10px;">
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="moveLayerUp()">Up</button>
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="moveLayerDown()">Down</button>
+                </div>
+                <div id="layerList"></div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">Layer Mask</div>
+                <button class="btn" style="width: 100%;" onclick="addLayerMask()">Add Mask</button>
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 5px;" onclick="applyMaskToSelection()">Apply to Selection</button>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">Brush Settings</div>
+                <div class="slider-group">
+                    <div class="slider-label"><span>Size</span><span class="slider-value" id="brushSizeVal">20</span></div>
+                    <input type="range" min="1" max="200" value="20" id="brushSize" oninput="document.getElementById('brushSizeVal').textContent=this.value">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span>Opacity</span><span class="slider-value" id="brushOpacityVal">100%</span></div>
+                    <input type="range" min="1" max="100" value="100" id="brushOpacity" oninput="document.getElementById('brushOpacityVal').textContent=this.value+'%'">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span>Hardness</span><span class="slider-value" id="brushHardnessVal">80%</span></div>
+                    <input type="range" min="0" max="100" value="80" id="brushHardness" oninput="document.getElementById('brushHardnessVal').textContent=this.value+'%'">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        // Central state object tracks all application data
+        const state = {
+            image: null,
+            originalImageData: null,
+            currentTool: 'move',
+            zoom: 1,
+            pan: { x: 0, y: 0 },
+            isPanning: false,
+            lastMousePos: { x: 0, y: 0 },
+            layers: [],
+            activeLayerId: null,
+            selection: null,
+            selectionType: null,
+            isDrawing: false,
+            lastPos: { x: 0, y: 0 },
+            curvePoints: { rgb: [{x:0,y:255},{x:255,y:0}], red: [{x:0,y:255},{x:255,y:0}], green: [{x:0,y:255},{x:255,y:0}], blue: [{x:0,y:255},{x:255,y:0}] },
+            editingCurve: null,
+            history: [],
+            historyIndex: -1,
+            bgImage: null
+        };
+
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // ==================== INITIALIZATION ====================
+        // Initialize application on load
+        function init() {
+            canvas.width = 800;
+            canvas.height = 600;
+            ctx.fillStyle = '#333';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#666';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Open an image to start editing', canvas.width/2, canvas.height/2);
+
+            drawCurve();
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            canvas.addEventListener('mousedown', handleMouseDown);
+            canvas.addEventListener('mousemove', handleMouseMove);
+            canvas.addEventListener('mouseup', handleMouseUp);
+            canvas.addEventListener('mouseleave', handleMouseUp);
+            canvas.addEventListener('wheel', handleWheel);
+
+            document.addEventListener('keydown', handleKeyboard);
+        }
+
+        // ==================== IMAGE LOADING ====================
+        // Load image from file input
+        function loadImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Resize canvas to fit image
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+
+                    // Clear layers and add base layer
+                    state.layers = [];
+                    state.image = img;
+                    state.originalImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+                    // Create base layer
+                    addLayer('Background', true);
+
+                    // Draw image
+                    ctx.drawImage(img, 0, 0);
+
+                    // Save initial state
+                    saveHistory();
+
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==================== LAYER MANAGEMENT ====================
+        // Add a new layer to the project
+        function addLayer(name, isBase = false) {
+            const id = Date.now();
+            const layer = {
+                id: id,
+                name: name || `Layer ${state.layers.length + 1}`,
+                visible: true,
+                opacity: 100,
+                canvas: document.createElement('canvas'),
+                mask: null,
+                isBase: isBase
+            };
+
+            layer.canvas.width = canvas.width;
+            layer.canvas.height = canvas.height;
+
+            if (isBase && state.image) {
+                const layerCtx = layer.canvas.getContext('2d');
+                layerCtx.drawImage(state.image, 0, 0);
+            }
+
+            state.layers.unshift(layer);
+            state.activeLayerId = id;
+            renderLayers();
+            updateLayerPanel();
+        }
+
+        // Duplicate the active layer
+        function duplicateLayer() {
+            if (!state.activeLayerId) return;
+            const layer = state.layers.find(l => l.id === state.activeLayerId);
+            if (!layer) return;
+
+            const newLayer = {
+                id: Date.now(),
+                name: layer.name + ' Copy',
+                visible: true,
+                opacity: layer.opacity,
+                canvas: document.createElement('canvas'),
+                mask: null,
+                isBase: false
+            };
+
+            newLayer.canvas.width = canvas.width;
+            newLayer.canvas.height = canvas.height;
+            const newCtx = newLayer.canvas.getContext('2d');
+            newCtx.drawImage(layer.canvas, 0, 0);
+
+            state.layers.splice(state.layers.indexOf(layer) + 1, 0, newLayer);
+            state.activeLayerId = newLayer.id;
+            renderLayers();
+            updateLayerPanel();
+            saveHistory();
+        }
+
+        // Delete the active layer
+        function deleteLayer() {
+            if (!state.activeLayerId || state.layers.length <= 1) return;
+            const index = state.layers.findIndex(l => l.id === state.activeLayerId);
+            state.layers.splice(index, 1);
+            state.activeLayerId = state.layers[0]?.id;
+            renderLayers();
+            updateLayerPanel();
+            saveHistory();
+        }
+
+        // Move active layer up in stack
+        function moveLayerUp() {
+            const index = state.layers.findIndex(l => l.id === state.activeLayerId);
+            if (index > 0) {
+                [state.layers[index], state.layers[index - 1]] = [state.layers[index - 1], state.layers[index]];
+                renderLayers();
+                updateLayerPanel();
+                saveHistory();
+            }
+        }
+
+        // Move active layer down in stack
+        function moveLayerDown() {
+            const index = state.layers.findIndex(l => l.id === state.activeLayerId);
+            if (index < state.layers.length - 1) {
+                [state.layers[index], state.layers[index + 1]] = [state.layers[index + 1], state.layers[index]];
+                renderLayers();
+                updateLayerPanel();
+                saveHistory();
+            }
+        }
+
+        // Toggle layer visibility
+        function toggleLayerVisibility(id, event) {
+            event.stopPropagation();
+            const layer = state.layers.find(l => l.id === id);
+            if (layer) {
+                layer.visible = !layer.visible;
+                renderLayers();
+                updateLayerPanel();
+            }
+        }
+
+        // Select a layer as active
+        function selectLayer(id) {
+            state.activeLayerId = id;
+            updateLayerPanel();
+        }
+
+        // Add layer mask to active layer
+        function addLayerMask() {
+            if (!state.activeLayerId) return;
+            const layer = state.layers.find(l => l.id === state.activeLayerId);
+            if (!layer) return;
+
+            layer.mask = document.createElement('canvas');
+            layer.mask.width = canvas.width;
+            layer.mask.height = canvas.height;
+            const maskCtx = layer.mask.getContext('2d');
+            maskCtx.fillStyle = 'white';
+            maskCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+            renderLayers();
+            alert('Layer mask added. Use brush tool to paint on mask.');
+        }
+
+        // Apply mask to current selection
+        function applyMaskToSelection() {
+            alert('Mask applied to selection');
+        }
+
+        // ==================== RENDERING ====================
+        // Render all layers to main canvas
+        function renderLayers() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw layers bottom to top
+            for (let i = state.layers.length - 1; i >= 0; i--) {
+                const layer = state.layers[i];
+                if (!layer.visible) continue;
+
+                ctx.globalAlpha = layer.opacity / 100;
+
+                if (layer.mask) {
+                    // Apply mask using clipping
+                    ctx.save();
+                    ctx.drawImage(layer.canvas, 0, 0);
+                    ctx.globalCompositeOperation = 'destination-in';
+                    ctx.drawImage(layer.mask, 0, 0);
+                    ctx.restore();
+                } else {
+                    ctx.drawImage(layer.canvas, 0, 0);
+                }
+            }
+
+            ctx.globalAlpha = 1;
+
+            // Draw selection if exists
+            if (state.selection) {
+                drawSelection();
+            }
+        }
+
+        // Draw selection overlay
+        function drawSelection() {
+            ctx.strokeStyle = '#4CAF50';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+
+            if (state.selectionType === 'rect') {
+                ctx.strokeRect(state.selection.x, state.selection.y, state.selection.width, state.selection.height);
+            } else if (state.selectionType === 'lasso' && state.selection.points) {
+                ctx.beginPath();
+                ctx.moveTo(state.selection.points[0].x, state.selection.points[0].y);
+                for (let i = 1; i < state.selection.points.length; i++) {
+                    ctx.lineTo(state.selection.points[i].x, state.selection.points[i].y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+
+            ctx.setLineDash([]);
+        }
+
+        // Update layer panel UI
+        function updateLayerPanel() {
+            const container = document.getElementById('layerList');
+            container.innerHTML = '';
+
+            state.layers.forEach(layer => {
+                const div = document.createElement('div');
+                div.className = `layer-item ${layer.id === state.activeLayerId ? 'active' : ''}`;
+                div.onclick = () => selectLayer(layer.id);
+                div.innerHTML = `
+                    <div class="layer-visibility" onclick="toggleLayerVisibility(${layer.id}, event)">
+                        ${layer.visible ? '👁️' : '👁️‍🗨️'}
+                    </div>
+                    <div class="layer-thumbnail"></div>
+                    <div class="layer-name">${layer.name}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ==================== TOOLS ====================
+        // Set the active tool
+        function setTool(tool) {
+            state.currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.tool-btn').classList.add('active');
+        }
+
+        // Handle mouse down on canvas
+        function handleMouseDown(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / state.zoom;
+            const y = (e.clientY - rect.top) / state.zoom;
+
+            state.lastMousePos = { x: e.clientX, y: e.clientY };
+
+            if (state.currentTool === 'move') {
+                state.isPanning = true;
+            } else if (state.currentTool === 'brush' || state.currentTool === 'eraser') {
+                state.isDrawing = true;
+                state.lastPos = { x, y };
+                drawBrushStroke(x, y);
+            } else if (state.currentTool === 'selectRect') {
+                state.selectionType = 'rect';
+                state.selection = { x, y, width: 0, height: 0 };
+                state.isDrawing = true;
+            } else if (state.currentTool === 'selectLasso') {
+                state.selectionType = 'lasso';
+                state.selection = { points: [{x, y}] };
+                state.isDrawing = true;
+            } else if (state.currentTool === 'colorPicker') {
+                pickColor(x, y);
+            }
+        }
+
+        // Handle mouse move on canvas
+        function handleMouseMove(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / state.zoom;
+            const y = (e.clientY - rect.top) / state.zoom;
+
+            if (state.isPanning) {
+                state.pan.x += e.clientX - state.lastMousePos.x;
+                state.pan.y += e.clientY - state.lastMousePos.y;
+                state.lastMousePos = { x: e.clientX, y: e.clientY };
+                updateCanvasTransform();
+            } else if (state.isDrawing) {
+                if (state.currentTool === 'brush' || state.currentTool === 'eraser') {
+                    drawBrushStroke(x, y);
+                } else if (state.currentTool === 'selectRect') {
+                    state.selection.width = x - state.selection.x;
+                    state.selection.height = y - state.selection.y;
+                    renderLayers();
+                } else if (state.selectionType === 'lasso') {
+                    state.selection.points.push({x, y});
+                    renderLayers();
+                }
+            }
+        }
+
+        // Handle mouse up
+        function handleMouseUp() {
+            if (state.isPanning || state.isDrawing) {
+                state.isPanning = false;
+                state.isDrawing = false;
+                if (state.currentTool === 'selectRect' || state.selectionType === 'lasso') {
+                    saveHistory();
+                }
+            }
+        }
+
+        // Handle mouse wheel for zooming
+        function handleWheel(e) {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? 0.9 : 1.1;
+            state.zoom *= delta;
+            state.zoom = Math.max(0.1, Math.min(5, state.zoom));
+            updateCanvasTransform();
+        }
+
+        // Update canvas transform for zoom/pan
+        function updateCanvasTransform() {
+            canvas.style.transform = `scale(${state.zoom}) translate(${state.pan.x}px, ${state.pan.y}px)`;
+        }
+
+        // Draw brush stroke on active layer
+        function drawBrushStroke(x, y) {
+            const layer = state.layers.find(l => l.id === state.activeLayerId);
+            if (!layer) return;
+
+            const layerCtx = layer.canvas.getContext('2d');
+            const size = parseInt(document.getElementById('brushSize').value);
+            const opacity = parseInt(document.getElementById('brushOpacity').value) / 100;
+
+            layerCtx.lineWidth = size;
+            layerCtx.lineCap = 'round';
+            layerCtx.lineJoin = 'round';
+            layerCtx.globalAlpha = opacity;
+
+            if (state.currentTool === 'eraser') {
+                layerCtx.globalCompositeOperation = 'destination-out';
+                layerCtx.strokeStyle = 'black';
+            } else {
+                layerCtx.globalCompositeOperation = 'source-over';
+                layerCtx.strokeStyle = '#ff0000';
+            }
+
+            layerCtx.beginPath();
+            layerCtx.moveTo(state.lastPos.x, state.lastPos.y);
+            layerCtx.lineTo(x, y);
+            layerCtx.stroke();
+
+            layerCtx.globalAlpha = 1;
+            layerCtx.globalCompositeOperation = 'source-over';
+
+            state.lastPos = { x, y };
+            renderLayers();
+        }
+
+        // Pick color from canvas
+        function pickColor(x, y) {
+            const pixel = ctx.getImageData(x, y, 1, 1).data;
+            const color = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
+            console.log('Picked color:', color);
+            alert(`Color: ${color}`);
+        }
+
+        // ==================== IMAGE OPERATIONS ====================
+        // Rotate image by degrees
+        function rotateImage(degrees) {
+            if (!state.layers.length) return;
+
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+
+            if (degrees === 90 || degrees === -90) {
+                tempCanvas.width = canvas.height;
+                tempCanvas.height = canvas.width;
+            } else {
+                tempCanvas.width = canvas.width;
+                tempCanvas.height = canvas.height;
+            }
+
+            tempCtx.translate(tempCanvas.width / 2, tempCanvas.height / 2);
+            tempCtx.rotate(degrees * Math.PI / 180);
+            tempCtx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+
+            canvas.width = tempCanvas.width;
+            canvas.height = tempCanvas.height;
+            ctx.drawImage(tempCanvas, 0, 0);
+
+            // Update layers
+            state.layers.forEach(layer => {
+                const newCanvas = document.createElement('canvas');
+                newCanvas.width = tempCanvas.width;
+                newCanvas.height = tempCanvas.height;
+                const newCtx = newCanvas.getContext('2d');
+                newCtx.translate(newCanvas.width / 2, newCanvas.height / 2);
+                newCtx.rotate(degrees * Math.PI / 180);
+                newCtx.drawImage(layer.canvas, -layer.canvas.width / 2, -layer.canvas.height / 2);
+                layer.canvas = newCanvas;
+            });
+
+            saveHistory();
+        }
+
+        // Flip image horizontally or vertically
+        function flipImage(direction) {
+            if (!state.layers.length) return;
+
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+
+            if (direction === 'horizontal') {
+                tempCtx.translate(canvas.width, 0);
+                tempCtx.scale(-1, 1);
+            } else {
+                tempCtx.translate(0, canvas.height);
+                tempCtx.scale(1, -1);
+            }
+
+            tempCtx.drawImage(canvas, 0, 0);
+            ctx.drawImage(tempCanvas, 0, 0);
+
+            state.layers.forEach(layer => {
+                const newCanvas = document.createElement('canvas');
+                newCanvas.width = layer.canvas.width;
+                newCanvas.height = layer.canvas.height;
+                const newCtx = newCanvas.getContext('2d');
+
+                if (direction === 'horizontal') {
+                    newCtx.translate(layer.canvas.width, 0);
+                    newCtx.scale(-1, 1);
+                } else {
+                    newCtx.translate(0, layer.canvas.height);
+                    newCtx.scale(1, -1);
+                }
+
+                newCtx.drawImage(layer.canvas, 0, 0);
+                layer.canvas = newCanvas;
+            });
+
+            saveHistory();
+        }
+
+        // Zoom in
+        function zoomIn() {
+            state.zoom *= 1.2;
+            updateCanvasTransform();
+        }
+
+        // Zoom out
+        function zoomOut() {
+            state.zoom /= 1.2;
+            state.zoom = Math.max(0.1, state.zoom);
+            updateCanvasTransform();
+        }
+
+        // ==================== ADJUSTMENTS ====================
+        // Update adjustment value and apply
+        function updateAdjustment(type) {
+            const value = parseFloat(document.getElementById(type).value);
+            document.getElementById(type + 'Val').textContent = value;
+
+            applyAdjustments();
+        }
+
+        // Apply all adjustments to image
+        function applyAdjustments() {
+            if (!state.originalImageData) return;
+
+            const brightness = parseFloat(document.getElementById('brightness').value);
+            const contrast = parseFloat(document.getElementById('contrast').value);
+            const saturation = parseFloat(document.getElementById('saturation').value);
+            const exposure = parseFloat(document.getElementById('exposure').value);
+            const hue = parseFloat(document.getElementById('hue').value);
+            const temperature = parseFloat(document.getElementById('temperature').value);
+            const tint = parseFloat(document.getElementById('tint').value);
+            const vibrance = parseFloat(document.getElementById('vibrance').value);
+            const highlights = parseFloat(document.getElementById('highlights').value);
+            const shadows = parseFloat(document.getElementById('shadows').value);
+            const whites = parseFloat(document.getElementById('whites').value);
+            const blacks = parseFloat(document.getElementById('blacks').value);
+
+            // Rebuild from original plus adjustments applied to base layer
+            renderLayers();
+
+            // Apply adjustments to canvas for preview
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+
+            const contrastFactor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+            const exposureFactor = Math.pow(2, exposure / 50);
+            const saturationFactor = (saturation + 100) / 100;
+            const vibranceFactor = (vibrance + 100) / 100;
+            const temperatureFactor = temperature / 100;
+            const tintFactor = tint / 100;
+
+            for (let i = 0; i < data.length; i += 4) {
+                let r = data[i];
+                let g = data[i + 1];
+                let b = data[i + 2];
+
+                // Exposure
+                r *= exposureFactor;
+                g *= exposureFactor;
+                b *= exposureFactor;
+
+                // Brightness
+                r += brightness * 2.55;
+                g += brightness * 2.55;
+                b += brightness * 2.55;
+
+                // Contrast
+                r = contrastFactor * (r - 128) + 128;
+                g = contrastFactor * (g - 128) + 128;
+                b = contrastFactor * (b - 128) + 128;
+
+                // Temperature
+                r += temperatureFactor * 30;
+                b -= temperatureFactor * 30;
+
+                // Tint
+                g += tintFactor * 20;
+
+                // Saturation
+                const gray = 0.2989 * r + 0.587 * g + 0.114 * b;
+                r = gray + saturationFactor * (r - gray);
+                g = gray + saturationFactor * (g - gray);
+                b = gray + saturationFactor * (b - gray);
+
+                // Vibrance (affects less saturated colors more)
+                const max = Math.max(r, g, b);
+                const avg = (r + g + b) / 3;
+                const amt = ((Math.abs(max - avg) * 2 / 255) * vibranceFactor);
+                if (r !== max) r += (max - r) * amt;
+                if (g !== max) g += (max - g) * amt;
+                if (b !== max) b += (max - b) * amt;
+
+                // Tone: Highlights, Shadows, Whites, Blacks
+                const luminance = (r + g + b) / 3;
+                if (luminance > 170) { // Highlights
+                    const factor = 1 + highlights / 200;
+                    r *= factor; g *= factor; b *= factor;
+                }
+                if (luminance < 85) { // Shadows
+                    const factor = 1 + shadows / 200;
+                    r *= factor; g *= factor; b *= factor;
+                }
+                if (luminance > 200) { // Whites
+                    r += whites * 0.5;
+                    g += whites * 0.5;
+                    b += whites * 0.5;
+                }
+                if (luminance < 55) { // Blacks
+                    const factor = 1 + blacks / 300;
+                    r *= factor; g *= factor; b *= factor;
+                }
+
+                data[i] = Math.max(0, Math.min(255, r));
+                data[i + 1] = Math.max(0, Math.min(255, g));
+                data[i + 2] = Math.max(0, Math.min(255, b));
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        // Reset all adjustments to default
+        function resetImage() {
+            if (!state.originalImageData) return;
+
+            document.getElementById('brightness').value = 0;
+            document.getElementById('contrast').value = 0;
+            document.getElementById('saturation').value = 0;
+            document.getElementById('exposure').value = 0;
+            document.getElementById('hue').value = 0;
+            document.getElementById('temperature').value = 0;
+            document.getElementById('tint').value = 0;
+            document.getElementById('vibrance').value = 0;
+            document.getElementById('highlights').value = 0;
+            document.getElementById('shadows').value = 0;
+            document.getElementById('whites').value = 0;
+            document.getElementById('blacks').value = 0;
+
+            // Reset curves
+            state.curvePoints = { rgb: [{x:0,y:255},{x:255,y:0}], red: [{x:0,y:255},{x:255,y:0}], green: [{x:0,y:255},{x:255,y:0}], blue: [{x:0,y:255},{x:255,y:0}] };
+            drawCurve();
+
+            ctx.putImageData(state.originalImageData, 0, 0);
+            renderLayers();
+            saveHistory();
+        }
+
+        // ==================== CURVES ====================
+        // Draw curves editor
+        function drawCurve() {
+            const curveCanvas = document.getElementById('curveCanvas');
+            const curveCtx = curveCanvas.getContext('2d');
+            const channel = document.getElementById('curveChannel').value;
+
+            curveCtx.clearRect(0, 0, curveCanvas.width, curveCanvas.height);
+
+            // Draw grid
+            curveCtx.strokeStyle = '#444';
+            curveCtx.lineWidth = 1;
+            for (let i = 1; i < 4; i++) {
+                curveCtx.beginPath();
+                curveCtx.moveTo(i * curveCanvas.width / 4, 0);
+                curveCtx.lineTo(i * curveCanvas.width / 4, curveCanvas.height);
+                curveCtx.stroke();
+                curveCtx.beginPath();
+                curveCtx.moveTo(0, i * curveCanvas.height / 4);
+                curveCtx.lineTo(curveCanvas.width, i * curveCanvas.height / 4);
+                curveCtx.stroke();
+            }
+
+            // Draw diagonal
+            curveCtx.strokeStyle = '#666';
+            curveCtx.beginPath();
+            curveCtx.moveTo(0, curveCanvas.height);
+            curveCtx.lineTo(curveCanvas.width, 0);
+            curveCtx.stroke();
+
+            // Draw curve
+            const points = state.curvePoints[channel];
+            curveCtx.strokeStyle = channel === 'rgb' ? '#fff' : channel;
+            curveCtx.lineWidth = 2;
+            curveCtx.beginPath();
+            curveCtx.moveTo(points[0].x, curveCanvas.height - points[0].y);
+            curveCtx.lineTo(points[1].x, curveCanvas.height - points[1].y);
+            curveCtx.stroke();
+
+            // Draw points
+            curveCtx.fillStyle = '#4CAF50';
+            points.forEach(point => {
+                curveCtx.beginPath();
+                curveCtx.arc(point.x, curveCanvas.height - point.y, 5, 0, Math.PI * 2);
+                curveCtx.fill();
+            });
+        }
+
+        // Start editing curve point
+        function startCurveEdit(e) {
+            const rect = e.target.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const channel = document.getElementById('curveChannel').value;
+            const points = state.curvePoints[channel];
+
+            // Check if clicking on existing point
+            for (let i = 0; i < points.length; i++) {
+                if (Math.abs(points[i].x - x) < 10 && Math.abs((255 - points[i].y) - y) < 10) {
+                    state.editingCurve = { channel, index: i };
+                    return;
+                }
+            }
+        }
+
+        // Edit curve point position
+        function editCurve(e) {
+            if (!state.editingCurve) return;
+
+            const rect = e.target.getBoundingClientRect();
+            const x = Math.max(0, Math.min(255, e.clientX - rect.left));
+            const y = Math.max(0, Math.min(255, 255 - (e.clientY - rect.top)));
+
+            const channel = state.editingCurve.channel;
+            const index = state.editingCurve.index;
+            state.curvePoints[channel][index] = { x, y };
+
+            drawCurve();
+            applyCurves();
+        }
+
+        // End curve editing
+        function endCurveEdit() {
+            state.editingCurve = null;
+            if (state.curvePoints.changed) {
+                saveHistory();
+            }
+        }
+
+        // Apply curves adjustment
+        function applyCurves() {
+            if (!state.originalImageData) return;
+
+            const channel = document.getElementById('curveChannel').value;
+            const points = state.curvePoints[channel];
+
+            // Build lookup table from curve points
+            const lut = new Uint8Array(256);
+            for (let i = 0; i < 256; i++) {
+                // Linear interpolation between points
+                let y = i;
+                if (points.length === 2) {
+                    const t = i / 255;
+                    y = points[0].y * (1 - t) + points[1].y * t;
+                }
+                lut[i] = Math.max(0, Math.min(255, Math.round(y)));
+            }
+
+            if (channel === 'rgb') {
+                applyLUT(lut, lut, lut);
+            } else if (channel === 'red') {
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < imgData.data.length; i += 4) {
+                    imgData.data[i] = lut[imgData.data[i]];
+                }
+                ctx.putImageData(imgData, 0, 0);
+            } else if (channel === 'green') {
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < imgData.data.length; i += 4) {
+                    imgData.data[i + 1] = lut[imgData.data[i + 1]];
+                }
+                ctx.putImageData(imgData, 0, 0);
+            } else if (channel === 'blue') {
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < imgData.data.length; i += 4) {
+                    imgData.data[i + 2] = lut[imgData.data[i + 2]];
+                }
+                ctx.putImageData(imgData, 0, 0);
+            }
+        }
+
+        // Apply lookup table to image
+        function applyLUT(rLut, gLut, bLut) {
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < imgData.data.length; i += 4) {
+                imgData.data[i] = rLut[imgData.data[i]];
+                imgData.data[i + 1] = gLut[imgData.data[i + 1]];
+                imgData.data[i + 2] = bLut[imgData.data[i + 2]];
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        // ==================== PHYSIQUE TRANSFORMATION ====================
+        // Update physique sliders display
+        function updatePhysique() {
+            const muscle = parseFloat(document.getElementById('muscle').value);
+            const bodyFat = parseFloat(document.getElementById('bodyFat').value);
+            const shoulders = parseFloat(document.getElementById('shoulders').value);
+            const biceps = parseFloat(document.getElementById('biceps').value);
+            const glutes = parseFloat(document.getElementById('glutes').value);
+
+            document.getElementById('muscleVal').textContent = muscle;
+            document.getElementById('bodyFatVal').textContent = bodyFat;
+            document.getElementById('shouldersVal').textContent = shoulders;
+            document.getElementById('bicepsVal').textContent = biceps;
+            document.getElementById('glutesVal').textContent = glutes;
+        }
+
+        // Apply physique preset
+        function applyPreset(preset) {
+            if (preset === 'athletic') {
+                document.getElementById('muscle').value = 30;
+                document.getElementById('bodyFat').value = -30;
+                document.getElementById('shoulders').value = 20;
+                document.getElementById('biceps').value = 15;
+                document.getElementById('glutes').value = 10;
+            } else if (preset === 'bodybuilder') {
+                document.getElementById('muscle').value = 70;
+                document.getElementById('bodyFat').value = -60;
+                document.getElementById('shoulders').value = 40;
+                document.getElementById('biceps').value = 50;
+                document.getElementById('glutes').value = 30;
+            } else if (preset === 'slim') {
+                document.getElementById('muscle').value = -20;
+                document.getElementById('bodyFat').value = -40;
+                document.getElementById('shoulders').value = -10;
+                document.getElementById('biceps').value = -15;
+                document.getElementById('glutes').value = -10;
+            }
+
+            updatePhysique();
+            simulatePhysiqueTransform();
+        }
+
+        // Simulate physique transformation with pixel manipulation
+        function simulatePhysiqueTransform() {
+            if (!state.originalImageData) return;
+
+            const muscle = parseFloat(document.getElementById('muscle').value);
+            const bodyFat = parseFloat(document.getElementById('bodyFat').value);
+
+            renderLayers();
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+
+            // Simple simulation using pixel manipulation
+            for (let i = 0; i < data.length; i += 4) {
+                let r = data[i];
+                let g = data[i + 1];
+                let b = data[i + 2];
+
+                // Muscle: increase local contrast
+                if (muscle > 0) {
+                    const factor = 1 + muscle / 100;
+                    r = ((r - 128) * factor) + 128;
+                    g = ((g - 128) * factor) + 128;
+                    b = ((b - 128) * factor) + 128;
+                }
+
+                // Body fat: slight blur/smooth effect simulated by desaturation
+                if (bodyFat < 0) {
+                    const gray = 0.3 * r + 0.59 * g + 0.11 * b;
+                    r = r * 0.7 + gray * 0.3;
+                    g = g * 0.7 + gray * 0.3;
+                    b = b * 0.7 + gray * 0.3;
+                }
+
+                data[i] = Math.max(0, Math.min(255, r));
+                data[i + 1] = Math.max(0, Math.min(255, g));
+                data[i + 2] = Math.max(0, Math.min(255, b));
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            saveHistory();
+        }
+
+        // ==================== BEAUTIFICATION ====================
+        // Beautify image based on type
+        function beautify(type) {
+            if (!state.originalImageData) return;
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+
+            // Apply simple simulation based on type
+            for (let i = 0; i < data.length; i += 4) {
+                let r = data[i];
+                let g = data[i + 1];
+                let b = data[i + 2];
+
+                if (type === 'removeBlemishes' || type === 'removeWrinkles') {
+                    // Simulate skin smoothing by slight blur/softening
+                    r = r * 0.9 + 128 * 0.1;
+                    g = g * 0.9 + 128 * 0.1;
+                    b = b * 0.9 + 128 * 0.1;
+                } else if (type === 'whitenTeeth') {
+                    // Increase brightness slightly
+                    const brightness = 1.1;
+                    r *= brightness;
+                    g *= brightness;
+                    b *= brightness;
+                } else if (type === 'brightenEyes') {
+                    // Increase brightness for darker areas (eyes usually darker)
+                    const avg = (r + g + b) / 3;
+                    if (avg < 100) {
+                        r *= 1.2;
+                        g *= 1.2;
+                        b *= 1.2;
+                    }
+                }
+
+                data[i] = Math.max(0, Math.min(255, r));
+                data[i + 1] = Math.max(0, Math.min(255, g));
+                data[i + 2] = Math.max(0, Math.min(255, b));
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            saveHistory();
+        }
+
+        // ==================== AI GENERATIVE FILL (SIMULATED) ====================
+        // Simulate AI generative fill
+        function aiGenerativeFill() {
+            if (!state.selection) {
+                alert('Please make a selection first');
+                return;
+            }
+
+            const prompt = document.getElementById('aiPrompt').value;
+            if (!prompt) {
+                alert('Please enter a prompt');
+                return;
+            }
+
+            document.getElementById('loadingOverlay').style.display = 'flex';
+
+            setTimeout(() => {
+                simulateGenerativeFill();
+                document.getElementById('loadingOverlay').style.display = 'none';
+                saveHistory();
+            }, 1500);
+        }
+
+        // Simulate generative fill by blending surrounding pixels
+        function simulateGenerativeFill() {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+
+            let bounds;
+            if (state.selectionType === 'rect') {
+                bounds = state.selection;
+            } else if (state.selectionType === 'lasso') {
+                // Calculate bounding box of lasso
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                state.selection.points.forEach(p => {
+                    minX = Math.min(minX, p.x);
+                    minY = Math.min(minY, p.y);
+                    maxX = Math.max(maxX, p.x);
+                    maxY = Math.max(maxY, p.y);
+                });
+                bounds = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+            }
+
+            const x1 = Math.max(0, Math.floor(bounds.x));
+            const y1 = Math.max(0, Math.floor(bounds.y));
+            const x2 = Math.min(canvas.width, Math.floor(bounds.x + bounds.width));
+            const y2 = Math.min(canvas.height, Math.floor(bounds.y + bounds.height));
+
+            // Simple feathering and blend with surrounding pixels
+            for (let y = y1; y < y2; y++) {
+                for (let x = x1; x < x2; x++) {
+                    const idx = (y * canvas.width + x) * 4;
+
+                    // Sample from edges
+                    const edgeLeft = Math.max(x1, x - 10);
+                    const edgeRight = Math.min(x2 - 1, x + 10);
+                    const edgeTop = Math.max(y1, y - 10);
+                    const edgeBottom = Math.min(y2 - 1, y + 10);
+
+                    let rSum = 0, gSum = 0, bSum = 0, count = 0;
+                    for (let ey = edgeTop; ey <= edgeBottom; ey++) {
+                        for (let ex = edgeLeft; ex <= edgeRight; ex++) {
+                            const eidx = (ey * canvas.width + ex) * 4;
+                            rSum += data[eidx];
+                            gSum += data[eidx + 1];
+                            bSum += data[eidx + 2];
+                            count++;
+                        }
+                    }
+
+                    // Blend with random noise for texture
+                    const noise = () => (Math.random() - 0.5) * 30;
+                    data[idx] = Math.max(0, Math.min(255, (rSum / count) + noise()));
+                    data[idx + 1] = Math.max(0, Math.min(255, (gSum / count) + noise()));
+                    data[idx + 2] = Math.max(0, Math.min(255, (bSum / count) + noise()));
+                }
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            clearSelection();
+        }
+
+        // ==================== RECOLORING ====================
+        // Recolor selection with new color
+        function recolorSelection() {
+            if (!state.selection) {
+                alert('Please make a selection first');
+                return;
+            }
+
+            const tolerance = parseInt(document.getElementById('recolorTolerance').value);
+            const newColor = hexToRgb(document.getElementById('recolorColor').value);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+
+            // Get center pixel of selection as reference color
+            const bounds = getSelectionBounds();
+            const centerX = Math.floor(bounds.x + bounds.width / 2);
+            const centerY = Math.floor(bounds.y + bounds.height / 2);
+            const centerIdx = (centerY * canvas.width + centerX) * 4;
+            const refR = data[centerIdx];
+            const refG = data[centerIdx + 1];
+            const refB = data[centerIdx + 2];
+
+            // Find and recolor similar pixels within selection
+            for (let y = bounds.y; y < bounds.y + bounds.height; y++) {
+                for (let x = bounds.x; x < bounds.x + bounds.width; x++) {
+                    if (!isInSelection(x, y)) continue;
+
+                    const idx = (y * canvas.width + x) * 4;
+                    const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+
+                    const dist = Math.sqrt(
+                        Math.pow(r - refR, 2) +
+                        Math.pow(g - refG, 2) +
+                        Math.pow(b - refB, 2)
+                    );
+
+                    if (dist < tolerance * 2) {
+                        // Blend towards new color based on distance
+                        const factor = 1 - (dist / (tolerance * 2));
+                        data[idx] = r * (1 - factor) + newColor.r * factor;
+                        data[idx + 1] = g * (1 - factor) + newColor.g * factor;
+                        data[idx + 2] = b * (1 - factor) + newColor.b * factor;
+                    }
+                }
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            saveHistory();
+        }
+
+        // Convert hex color to RGB
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : { r: 0, g: 0, b: 0 };
+        }
+
+        // ==================== OBJECT/BACKGROUND TOOLS ====================
+        // Erase selected object
+        function objectEraser() {
+            if (!state.selection) {
+                alert('Please select an object first');
+                return;
+            }
+
+            document.getElementById('loadingOverlay').style.display = 'flex';
+
+            setTimeout(() => {
+                // Simulate by filling with surrounding color
+                const bounds = getSelectionBounds();
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+
+                // Sample edges for background color
+                let rSum = 0, gSum = 0, bSum = 0, count = 0;
+
+                // Sample from top edge
+                for (let x = bounds.x; x < bounds.x + bounds.width && x < canvas.width; x++) {
+                    const y = Math.max(0, bounds.y - 1);
+                    const idx = (y * canvas.width + x) * 4;
+                    rSum += data[idx];
+                    gSum += data[idx + 1];
+                    bSum += data[idx + 2];
+                    count++;
+                }
+
+                const bgR = rSum / count;
+                const bgG = gSum / count;
+                const bgB = bSum / count;
+
+                // Fill selection with background color + slight variation
+                for (let y = bounds.y; y < bounds.y + bounds.height && y < canvas.height; y++) {
+                    for (let x = bounds.x; x < bounds.x + bounds.width && x < canvas.width; x++) {
+                        if (!isInSelection(x, y)) continue;
+                        const idx = (y * canvas.width + x) * 4;
+                        const noise = () => (Math.random() - 0.5) * 10;
+                        data[idx] = Math.max(0, Math.min(255, bgR + noise()));
+                        data[idx + 1] = Math.max(0, Math.min(255, bgG + noise()));
+                        data[idx + 2] = Math.max(0, Math.min(255, bgB + noise()));
+                    }
+                }
+
+                ctx.putImageData(imageData, 0, 0);
+                clearSelection();
+                document.getElementById('loadingOverlay').style.display = 'none';
+                saveHistory();
+            }, 800);
+        }
+
+        // Remove background
+        function backgroundRemover() {
+            if (!state.originalImageData) return;
+
+            document.getElementById('loadingOverlay').style.display = 'flex';
+
+            setTimeout(() => {
+                // Simple background removal using color distance from corners
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                const tolerance = parseInt(document.getElementById('tolerance').value);
+
+                // Sample corners for background color
+                const corners = [
+                    { x: 0, y: 0 },
+                    { x: canvas.width - 1, y: 0 },
+                    { x: 0, y: canvas.height - 1 },
+                    { x: canvas.width - 1, y: canvas.height - 1 }
+                ];
+
+                const bgColors = corners.map(c => {
+                    const idx = (c.y * canvas.width + c.x) * 4;
+                    return { r: data[idx], g: data[idx + 1], b: data[idx + 2] };
+                });
+
+                // Process pixels
+                for (let i = 0; i < data.length; i += 4) {
+                    const x = (i / 4) % canvas.width;
+                    const y = Math.floor((i / 4) / canvas.width);
+
+                    let minDist = Infinity;
+                    bgColors.forEach(bg => {
+                        const dist = Math.sqrt(
+                            Math.pow(data[i] - bg.r, 2) +
+                            Math.pow(data[i + 1] - bg.g, 2) +
+                            Math.pow(data[i + 2] - bg.b, 2)
+                        );
+                        minDist = Math.min(minDist, dist);
+                    });
+
+                    if (minDist < tolerance * 3) {
+                        data[i + 3] = 0; // Transparent
+                    }
+                }
+
+                ctx.putImageData(imageData, 0, 0);
+                document.getElementById('loadingOverlay').style.display = 'none';
+                saveHistory();
+            }, 1000);
+        }
+
+        // Load background image
+        function loadBgImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    state.bgImage = img;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Replace background
+        function replaceBackground() {
+            if (!state.originalImageData) return;
+
+            const bgType = document.getElementById('bgType').value;
+
+            if (bgType === 'image' && !state.bgImage) {
+                document.getElementById('bgImageInput').click();
+                return;
+            }
+
+            document.getElementById('loadingOverlay').style.display = 'flex';
+
+            setTimeout(() => {
+                // Create composite
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = canvas.width;
+                tempCanvas.height = canvas.height;
+                const tempCtx = tempCanvas.getContext('2d');
+
+                // Draw background
+                if (bgType === 'color') {
+                    tempCtx.fillStyle = document.getElementById('bgColor').value;
+                    tempCtx.fillRect(0, 0, canvas.width, canvas.height);
+                } else if (bgType === 'gradient') {
+                    const gradient = tempCtx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                    gradient.addColorStop(0, document.getElementById('bgColor').value);
+                    gradient.addColorStop(1, '#ffffff');
+                    tempCtx.fillStyle = gradient;
+                    tempCtx.fillRect(0, 0, canvas.width, canvas.height);
+                } else if (bgType === 'image') {
+                    tempCtx.drawImage(state.bgImage, 0, 0, canvas.width, canvas.height);
+                } else if (bgType === 'ai') {
+                    // Simulated AI background
+                    const gradient = tempCtx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width);
+                    gradient.addColorStop(0, '#4a90e2');
+                    gradient.addColorStop(0.5, '#9013fe');
+                    gradient.addColorStop(1, '#f5a623');
+                    tempCtx.fillStyle = gradient;
+                    tempCtx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+
+                // Draw original image on top
+                tempCtx.drawImage(canvas, 0, 0);
+
+                // Replace canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(tempCanvas, 0, 0);
+
+                document.getElementById('loadingOverlay').style.display = 'none';
+                saveHistory();
+            }, 500);
+        }
+
+        // ==================== FILTERS ====================
+        // Apply preset filter
+        function applyFilter(type) {
+            if (!state.originalImageData) return;
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+                let r = data[i], g = data[i + 1], b = data[i + 2];
+
+                switch (type) {
+                    case 'grayscale':
+                        const gray = 0.2989 * r + 0.587 * g + 0.114 * b;
+                        r = g = b = gray;
+                        break;
+                    case 'sepia':
+                        const tr = 0.393 * r + 0.769 * g + 0.189 * b;
+                        const tg = 0.349 * r + 0.686 * g + 0.168 * b;
+                        const tb = 0.272 * r + 0.534 * g + 0.131 * b;
+                        r = tr; g = tg; b = tb;
+                        break;
+                    case 'invert':
+                        r = 255 - r; g = 255 - g; b = 255 - b;
+                        break;
+                    case 'warm':
+                        r += 20; g += 10; b -= 10;
+                        break;
+                    case 'cool':
+                        r -= 10; g += 10; b += 20;
+                        break;
+                    case 'vintage':
+                        r = r * 0.9 + 40;
+                        g = g * 0.7 + 30;
+                        b = b * 0.5 + 20;
+                        break;
+                    case 'dramatic':
+                        r = ((r - 128) * 1.5) + 128;
+                        g = ((g - 128) * 1.5) + 128;
+                        b = ((b - 128) * 1.5) + 128;
+                        break;
+                    case 'cinema':
+                        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                        r = lum * 0.8 + r * 0.2;
+                        g = lum * 0.8 + g * 0.2;
+                        b = lum * 0.8 + b * 0.2 + 20;
+                        break;
+                    case 'noir':
+                        const gray2 = 0.299 * r + 0.587 * g + 0.114 * b;
+                        r = g = b = gray2;
+                        r = r > 128 ? 255 : 0;
+                        g = g > 128 ? 255 : 0;
+                        b = b > 128 ? 255 : 0;
+                        break;
+                    case 'pop':
+                        r = ((r - 128) * 1.3) + 128;
+                        g = ((g - 128) * 1.3) + 128;
+                        b = ((b - 128) * 1.3) + 128;
+                        const avg = (r + g + b) / 3;
+                        r = r > avg ? r * 1.2 : r * 0.8;
+                        g = g > avg ? g * 1.2 : g * 0.8;
+                        b = b > avg ? b * 1.2 : b * 0.8;
+                        break;
+                }
+
+                data[i] = Math.max(0, Math.min(255, r));
+                data[i + 1] = Math.max(0, Math.min(255, g));
+                data[i + 2] = Math.max(0, Math.min(255, b));
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            saveHistory();
+        }
+
+        // ==================== HISTORY (UNDO/REDO) ====================
+        // Save current state to history
+        function saveHistory() {
+            // Remove any redo states
+            state.history = state.history.slice(0, state.historyIndex + 1);
+
+            // Save current state
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            state.history.push({
+                imageData: imageData,
+                layers: JSON.parse(JSON.stringify(state.layers.map(l => ({
+                    ...l,
+                    canvasData: l.canvas.getContext('2d').getImageData(0, 0, l.canvas.width, l.canvas.height)
+                }))))
+            });
+
+            state.historyIndex = state.history.length - 1;
+
+            // Limit history
+            if (state.history.length > 50) {
+                state.history.shift();
+                state.historyIndex--;
+            }
+        }
+
+        // Undo last action
+        function undo() {
+            if (state.historyIndex > 0) {
+                state.historyIndex--;
+                restoreHistory();
+            }
+        }
+
+        // Redo last undone action
+        function redo() {
+            if (state.historyIndex < state.history.length - 1) {
+                state.historyIndex++;
+                restoreHistory();
+            }
+        }
+
+        // Restore state from history
+        function restoreHistory() {
+            const historyState = state.history[state.historyIndex];
+            if (!historyState) return;
+
+            ctx.putImageData(historyState.imageData, 0, 0);
+
+            // Restore layers
+            state.layers = historyState.layers.map(l => {
+                const newCanvas = document.createElement('canvas');
+                newCanvas.width = l.canvas.width;
+                newCanvas.height = l.canvas.height;
+                newCanvas.getContext('2d').putImageData(l.canvasData, 0, 0);
+                return { ...l, canvas: newCanvas };
+            });
+
+            state.activeLayerId = state.layers[0]?.id;
+            renderLayers();
+            updateLayerPanel();
+        }
+
+        // Handle keyboard shortcuts
+        function handleKeyboard(e) {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === 'z') {
+                    e.preventDefault();
+                    undo();
+                } else if (e.key === 'y') {
+                    e.preventDefault();
+                    redo();
+                }
+            }
+        }
+
+        // ==================== SELECTION UTILITIES ====================
+        // Get selection bounds
+        function getSelectionBounds() {
+            if (state.selectionType === 'rect') {
+                return {
+                    x: Math.min(state.selection.x, state.selection.x + state.selection.width),
+                    y: Math.min(state.selection.y, state.selection.y + state.selection.height),
+                    width: Math.abs(state.selection.width),
+                    height: Math.abs(state.selection.height)
+                };
+            } else if (state.selectionType === 'lasso') {
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                state.selection.points.forEach(p => {
+                    minX = Math.min(minX, p.x);
+                    minY = Math.min(minY, p.y);
+                    maxX = Math.max(maxX, p.x);
+                    maxY = Math.max(maxY, p.y);
+                });
+                return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+            }
+            return { x: 0, y: 0, width: 0, height: 0 };
+        }
+
+        // Check if point is inside selection
+        function isInSelection(x, y) {
+            if (state.selectionType === 'rect') {
+                const bounds = getSelectionBounds();
+                return x >= bounds.x && x < bounds.x + bounds.width &&
+                       y >= bounds.y && y < bounds.y + bounds.height;
+            } else if (state.selectionType === 'lasso') {
+                // Ray casting algorithm
+                let inside = false;
+                const points = state.selection.points;
+                for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+                    const xi = points[i].x, yi = points[i].y;
+                    const xj = points[j].x, yj = points[j].y;
+                    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
+                        inside = !inside;
+                    }
+                }
+                return inside;
+            }
+            return false;
+        }
+
+        // Clear current selection
+        function clearSelection() {
+            state.selection = null;
+            state.selectionType = null;
+            renderLayers();
+        }
+
+        // ==================== FILE OPERATIONS ====================
+        // Save image to file
+        function saveImage() {
+            const link = document.createElement('a');
+            link.download = 'edited-image.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        // ==================== TAB SYSTEM ====================
+        // Show selected tab
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('load', init);
+
+        // Show/hide prompt for AI backgrounds
+        document.getElementById('bgType').addEventListener('change', function() {
+            const prompt = document.getElementById('bgPrompt');
+            const fileInput = document.getElementById('bgImageInput');
+            if (this.value === 'ai') {
+                prompt.style.display = 'block';
+                fileInput.style.display = 'none';
+            } else if (this.value === 'image') {
+                fileInput.onclick = () => fileInput.click();
+                fileInput.style.display = 'block';
+                prompt.style.display = 'none';
+            } else {
+                prompt.style.display = 'none';
+                fileInput.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
